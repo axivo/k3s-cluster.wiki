@@ -273,7 +273,7 @@ See below the `cluster` role settings, available into [`main.yaml`](../blob/main
 - Default value: `2:2`
 - Description: USB storage device ID.
 
-The SSD attached to hardware is identified as `Bus 002 Device 002`, which sets the `cluster_vars.device.id` to `2:2`. To test if the value is correct, run:
+The SSD device attached with a cable connector to node is identified as `Bus 002 Device 002`, which sets the `cluster_vars.device.id` to `2:2`. To test if the value is correct, run:
 
 ```shell
 ~$ lsusb -s '2:2'
@@ -287,7 +287,7 @@ Make sure the command is executed in all nodes and the result is identical. For 
 - Default value: `ASMedia Technology`
 - Description: USB storage device name.
 
-The SSD cable connector chipset is identified as `ASMedia Technology Inc. bridge`, which sets the `cluster_vars.device.name` to `ASMedia Technology`. To test if the value is correct, run:
+The SSD device cable connector chipset is identified as `ASMedia Technology Inc. bridge`, which sets the `cluster_vars.device.name` to `ASMedia Technology`. To test if the value is correct, run:
 
 ```shell
 ~$ lsusb -s '2:2' | grep 'ASMedia Technology'
