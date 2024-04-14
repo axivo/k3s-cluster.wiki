@@ -266,7 +266,7 @@ See below the `cluster` role settings, available into [`main.yaml`](../blob/main
 ### `cluster_vars.device`
 
 - Default value: `null`
-- Description: USB storage device settings, this value cannot be set.
+- Description: USB storage device settings for disk trimming configuration, this value cannot be set.
 
 #### `cluster_vars.device.id`
 
