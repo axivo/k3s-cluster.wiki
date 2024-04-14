@@ -244,12 +244,12 @@ See below the `cluster_vars.device.id` and `cluster_vars.device.name` settings, 
 The performance of your SSD device attached to hardware through an USB cable adapter depends on both the cable adapter quality and actual disk performance. To test your SSD device performance, login to a node and run:
 
 ```shell
-~$ sync; dd if=/dev/zero of=tempfile bs=1M count=1024; sync
+~$ sync; dd if=/dev/zero of=tempfile bs=1M count=1024
 1024+0 records in
 1024+0 records out
 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 5.12844 s, 209 MB/s
 
-~$ dd if=tempfile of=/dev/null bs=1M count=1024
+~$ sync; dd if=tempfile of=/dev/null bs=1M count=1024
 1024+0 records in
 1024+0 records out
 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.931618 s, 1.2 GB/s
