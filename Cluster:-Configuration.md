@@ -2,7 +2,40 @@ This wiki page will detail the cluster configuration requirements for your K3S c
 
 ## Synopsis
 
-The cluster inventory hosts, provisioning playbook and settings allow you to modify your desired cluster capacity. Prior adjusting any settings, [fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo) the repository.
+The cluster inventory, provisioning playbook and related settings allows you to set the cluster deployment, matching your hardware and software needs. Prior adjusting any settings, [fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo) the repository.
+
+### Ansible Vault
+
+All sensitive data stored in this public repository (passwords, emails, etc.) is safely encrypted, using [Ansible Vault](https://docs.ansible.com/ansible/latest/cli/ansible-vault.html). Basically, when you run a playbook, you will use the **same global password** you've set for various encrypted settings in your configuration files.
+
+Here it is an example, to understand the logic behind. Encrypt the `ansible_password` variable:
+
+```shell
+~$ ansible-vault encrypt_string 'this-Is-Som3-paSsw0rd' --name 'ansible_password'
+New Vault password: my-Gl0bal-Passw0rd
+Confirm New Vault password: my-Gl0bal-Passw0rd
+Encryption successful
+ansible_password: !vault |
+          $ANSIBLE_VAULT;1.1;AES256
+          66643330666431313331386538333366653631363466663937306261316335363739343866393364
+          3931653862343333643136666466656230663830376630610a363531373736313565653332643561
+          65666163383661313236646339626262336662353261373537393631643832653662366164373263
+          6237653933363764330a633136316363616537373930356462363164663363323865376339636166
+          37666462383031663964366561666630393535373661636335323963383034623763
+```
+
+Next, set the encrypted `ansible_password` value in [all.yaml](../blob/main/inventory/cluster/group_vars/all.yaml) file.
+
+Repeat the same steps with all sensitive data stored into various variables, making sure you always use the same `my-Gl0bal-Passw0rd` Vault password.
+
+When you execute an Ansible playbook, you will be asked for the global Vault password you've set in every encrypted variable:
+
+```shell
+$ ansible-playbook --ask-vault-pass provisioning.yaml
+Vault password: my-Gl0bal-Passw0rd
+```
+
+Store the global Vault password in your Keychain, without it is impossible to decrypt the encrypted data.
 
 ## OS Installation
 
@@ -20,7 +53,43 @@ Next, under `OS Customisation: Services` section, enable SSH with password authe
 
 ![OS Installation: Imager Services](./images/cluster-configuration-imager-services.png)
 
-A public key will be set by the provisioning playbook, see `Validation` section below.
+### Ansible User Configuration
+
+Update the [all.yaml](../blob/main/inventory/cluster/group_vars/all.yaml) file with the `username` and `password` used in your OS installation. Use Ansible Vault to safely encrypt the `ansible_password` value:
+
+```shell
+ansible-vault encrypt_string '<yourpassword>' --name 'ansible_password'
+```
+
+Make sure you respect the `ansible-vault` command output indentation, when you paste the encrypted string into setting.
+
+Next, generate the [SSH key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent), which will be copied into each node:
+
+```shell
+ssh-keygen -t ed25519 -C 'your_email@example.com'
+```
+
+This command will produce one `id_ed25519` private and `id_ed25519.pub` public key:
+
+```shell
+~$ pwd
+/Users/username
+
+~$ ls -lah .ssh/
+total 24
+drwx------   5 username  staff   160B 25 Sep  2023 .
+drwxr-xr-x  22 username  staff   704B 20 Feb 15:54 ..
+-rw-------   1 username  staff   411B 25 Dec  2022 id_ed25519
+-rw-r--r--   1 username  staff    98B 25 Dec  2022 id_ed25519.pub
+```
+
+By default, the Ansible playbook will look for your generated SSH key into default `/Users/username/.ssh` location. If you choose to use a different storage location, update the `cluster_vars.ssh.authorized_key` value into [`main.yaml`](../blob/main/roles/cluster/defaults/main.yaml) variables file:
+
+```yaml
+cluster_vars:
+  ssh:
+    authorized_key: /Users/username/Downloads/keys/id_ed25519.pub
+```
 
 ## Network Configuration
 
@@ -40,9 +109,9 @@ For each node, set a static IP address associated with the network interface MAC
 
 ![OS Installation: Network Static IP](./images/cluster-configuration-network-static-ip.png)
 
-## Inventory
+## Ansible Inventory Configuration
 
-The cluster inventory [`hosts` file](../blob/main/inventory/cluster/hosts) contains the list of `server` and `agent` type nodes:
+The cluster inventory [`hosts`](../blob/main/inventory/cluster/hosts) file contains the list of `server` and `agent` type nodes:
 
 ```
 [server]
@@ -80,7 +149,7 @@ server
 agent
 ```
 
-### Playbook Batch Size
+### Ansible Playbook Batch Size
 
 K3S requires the generation of a [token](https://docs.k3s.io/cli/token), on the very first `server` type node where the K3S services are deployed. The token is generated and copied automatically, to the rest of nodes.
 
@@ -126,16 +195,38 @@ k3s_vars:
 
 Please note this is not a best practice, the proper way is to have at least 2 additional `agent` type nodes, where pods will be deployed. This is quite important when you are required to perform a node reboot after an OS upgrade, for example. Pods will be transferred from the cordoned node, to another `agent` type node.
 
-## Cluster Role Settings
+## Hardware Validation
 
-See below the `cluster` role settings, available into [`main.yaml`](../blob/main/roles/cluster/defaults/main.yaml) variables file.
+This repository uses Raspberry Pi's as bare-metal hardware. To determine what hardware architecture you use, login into a node and run:
 
-### `cluster_vars.device`
+```shell
+~$ arch
+aarch64
+```
+Update the `cluster_vars.hardware.architecture` into [`main.yaml`](../blob/main/roles/cluster/defaults/main.yaml) file:
 
-- Default value: `null`
-- Description: SSD device settings, this value cannot be set.
+```yaml
+cluster_vars:
+  hardware:
+    architecture: aarch64
+```
 
-To determine the correct SSD device values attached to nodes, login into a node and run the `lsusb` command:
+To determine what hardware product you use, run:
+
+```shell
+~$ lshw -class system -quiet | grep product
+    product: Raspberry Pi 4 Model B Rev 1.5
+```
+
+Update the `cluster_vars.hardware.product` into [`main.yaml`](../blob/main/roles/cluster/defaults/main.yaml) file:
+
+```yaml
+cluster_vars:
+  hardware:
+    product: 'Raspberry Pi'
+```
+
+If you use a SSD drive attached to your hardware through USB, there is a validation step making sure the same device id and name is present in all cluster nodes. You can determine the correct USB storage device values attached to nodes by running the `lsusb` command:
 
 ```shell
 ~$ lsusb
@@ -146,12 +237,43 @@ Bus 001 Device 002: ID 2109:3431 VIA Labs, Inc. Hub
 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
 ```
 
+See below the `cluster_vars.device.id` and `cluster_vars.device.name` settings, for further details.
+
+### SSD Drive Performance
+
+The performance of your SSD drive attached to your hardware through USB depends on both the cable connector quality and actual disk performance. To test your SSD drive performance, login to a node and run:
+
+```shell
+~$ sync; dd if=/dev/zero of=tempfile bs=1M count=1024; sync
+1024+0 records in
+1024+0 records out
+1073741824 bytes (1.1 GB, 1.0 GiB) copied, 5.12844 s, 209 MB/s
+
+~$ dd if=tempfile of=/dev/null bs=1M count=1024
+1024+0 records in
+1024+0 records out
+1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.931618 s, 1.2 GB/s
+
+~$ rm -f tempfile
+```
+
+The above listed performance numbers we're obtained using a [SLK Tech](https://www.amazon.com/gp/product/B07S9CKV7X/) cable, connected to a Samsung PM883 240GB SSD.
+
+## Ansible Role Settings
+
+See below the `cluster` role settings, available into [`main.yaml`](../blob/main/roles/cluster/defaults/main.yaml) variables file.
+
+### `cluster_vars.device`
+
+- Default value: `null`
+- Description: USB storage device settings, this value cannot be set.
+
 #### `cluster_vars.device.id`
 
 - Default value: `2:2`
-- Description: Attached SSD device ID, where the OS will be installed.
+- Description: USB storage device ID, where the OS will be installed.
 
-Into above example, the SSD attached to hardware device is identified as `Bus 002 Device 002` which sets the `cluster_vars.device.id` to `2:2`. To test if the value is correct, run:
+The SSD attached to hardware is identified as `Bus 002 Device 002` which sets the `cluster_vars.device.id` to `2:2`. To test if the value is correct, run:
 
 ```shell
 ~$ lsusb -s '2:2'
@@ -162,8 +284,15 @@ Make sure the command is executed in all nodes and the result is identical. For 
 
 #### `cluster_vars.device.name`
 
-- Default value: `ASMedia`
-- Description: Attached SSD device name, where the OS will be installed.
+- Default value: `ASMedia Technology`
+- Description: USB storage device name, where the OS will be installed.
+
+#### `cluster_vars.device.transport`
+
+- Default value: `usb`, optional `sata`
+- Description: Device transport type, where the OS will be installed.
+
+Setting the value to `sata` will disable any validation and configuration settings related to SSD disks with `usb` transport type. The Ansible provisioning will assume the OS was deployed prior, to a properly formatted internal disk.
 
 #### `cluster_vars.hardware.product`
 
