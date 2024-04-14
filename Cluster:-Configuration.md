@@ -313,66 +313,150 @@ To determine your hardware product, run:
 product: Raspberry Pi 4 Model B Rev 1.5
 ```
 
-### `cluster_vars.mail`
+### `cluster_vars.service`
 
 - Default value: `null`
-- Description: Mail settings, this value cannot be set.
+- Description: Service settings, this value cannot be set.
 
-#### `cluster_vars.mail.enabled`
+#### `cluster_vars.service.bluetooth`
 
-- Default value: `true`
-- Description: Setup `postfix` mail server.
+- Default value: `null`
+- Description: Settings for `bluetooth` service, this value cannot be set.
 
-#### `cluster_vars.mail.protocols`
+##### `cluster_vars.service.bluetooth.enabled`
+
+- Default value: `false`, optional `true`
+- Description: Setup `bluetooth` service.
+
+#### `cluster_vars.service.cloud_init`
+
+- Default value: `null`
+- Description: Settings for `cloud-init` service, this value cannot be set.
+
+##### `cluster_vars.service.cloud_init.enabled`
+
+- Default value: `false`, optional `true`
+- Description: Setup `cloud-init` service.
+
+#### `cluster_vars.service.postfix`
+
+- Default value: `null`
+- Description: Settings for `postfix` service, this value cannot be set.
+
+##### `cluster_vars.service.postfix.enabled`
+
+- Default value: `true`, optional `false`
+- Description: Setup mail server.
+
+##### `cluster_vars.service.postfix.protocols`
 
 - Default value: `ipv4`
-- Description: Mail protocols used by `postfix` mail server.
+- Description: Mail protocols.
 
-#### `cluster_vars.mail.relay`
+##### `cluster_vars.service.postfix.relay`
 
 - Default value: `null`
 - Description: Mail relay, this value cannot be set.
 
-##### `cluster_vars.mail.relay.host`
+###### `cluster_vars.service.postfix.relay.host`
 
 - Default value: `smtp.mail.me.com`
-- Description: Mail relay host used by `postfix` mail server.
+- Description: Mail relay host.
 
-##### `cluster_vars.mail.relay.port`
+###### `cluster_vars.service.postfix.relay.port`
 
 - Default value: `587`
-- Description: Mail relay port used by `postfix` mail server.
+- Description: Mail relay port.
 
-#### `cluster_vars.mail.user`
+##### `cluster_vars.service.postfix.user`
 
 - Default value: `null`
 - Description: Mail user, this value cannot be set.
 
-##### `cluster_vars.mail.user.alias`
+###### `cluster_vars.service.postfix.user.alias`
 
 - Default value: `alias@icloud.com`
-- Description: iCloud user alias used by `postfix` mail server.
+- Description: iCloud [user alias](https://support.apple.com/guide/icloud/add-and-manage-email-aliases-mm6b1a490a/icloud).
 
 Mail sent by `root` user will use this email address. For privacy reasons, the actual user alias is encrypted in this public repository.
 
-##### `cluster_vars.mail.user.name`
+###### `cluster_vars.service.postfix.user.name`
 
 - Default value: `username@icloud.com`
-- Description: iCloud user name used by `postfix` mail server.
+- Description: iCloud [user name](https://appleid.apple.com).
 
-For privacy reasons, the actual user name is encrypted in this public repository.
+Used for login into iCloud servers. For privacy reasons, the actual user name is encrypted in this public repository.
 
-##### `cluster_vars.mail.user.password`
+###### `cluster_vars.service.postfix.user.password`
 
 - Default value: `password`
-- Description: iCloud user password used by `postfix` mail server.
+- Description: iCloud [user password](https://support.apple.com/102654).
 
-For privacy reasons, the actual user password is encrypted in this public repository.
+Used for login into iCloud servers. For privacy reasons, the actual user password is encrypted in this public repository.
 
-Follow the Apple app-specific [password setup](https://support.apple.com/en-us/102654) instructions to generate a password, then encrypt the iCloud user password:
+Follow the Apple app-specific setup instructions to generate a password, then encrypt the iCloud user password:
 
 ```shell
-ansible-vault encrypt_string '<yourpassword>' --name 'cluster_vars.mail.user.password'
+ansible-vault encrypt_string '<yourpassword>' --name 'cluster_vars.service.postfix.user.password'
 ```
 
 Make sure you respect the `ansible-vault` command output indentation, when you paste the encrypted string into setting.
+
+#### `cluster_vars.service.snapd`
+
+- Default value: `null`
+- Description: Settings for `snapd` service, this value cannot be set.
+
+##### `cluster_vars.service.snapd.enabled`
+
+- Default value: `false`, optional `true`
+- Description: Setup `snapd` service.
+
+#### `cluster_vars.service.snapd`
+
+- Default value: `null`
+- Description: Settings for `snapd` service, this value cannot be set.
+
+##### `cluster_vars.service.snapd.enabled`
+
+- Default value: `false`, optional `true`
+- Description: Setup `snapd` service.
+
+#### `cluster_vars.service.unattended_upgrades`
+
+- Default value: `null`
+- Description: Settings for `unattended-upgrades` service, this value cannot be set.
+
+##### `cluster_vars.service.unattended_upgrades.enabled`
+
+- Default value: `true`, optional `false`
+- Description: Setup `unattended-upgrades` service.
+
+Enabling this feature might introduce **unexpected cluster failures**, in a production environment. Proceed with caution.
+
+##### `cluster_vars.service.unattended_upgrades.reboot`
+
+- Default value: `null`
+- Description: Settings for `unattended-upgrades` service reboot, this value cannot be set.
+
+###### `cluster_vars.service.unattended_upgrades.reboot.time`
+
+- Default value: `02:00`
+- Description: Time when the node will be rebooted, if required.
+
+###### `cluster_vars.service.unattended_upgrades.reboot.timelapse`
+
+- Default value: `10`
+- Description: Timelapse in minutes, between each node reboot.
+
+In order to avoid downtimes, each node is rebooted at different time intervals. For example, `apollo` is rebooted at 2:00am, `boreas` at 2:10am, `cerus` at 2:20am, and so on.
+
+#### `cluster_vars.service.wifi`
+
+- Default value: `null`
+- Description: Settings for `wifi` service, this value cannot be set.
+
+##### `cluster_vars.service.wifi.enabled`
+
+- Default value: `false`, optional `true`
+- Description: Setup `wifi` service.
