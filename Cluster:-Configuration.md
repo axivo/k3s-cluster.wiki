@@ -226,7 +226,7 @@ cluster_vars:
     product: 'Raspberry Pi'
 ```
 
-If you use a SSD drive attached to your hardware through USB, there is a validation step making sure the same device id and name is present in all cluster nodes. You can determine the correct USB storage device values attached to nodes by running the `lsusb` command:
+If you use a SSD drive attached to your hardware through USB, there is a validation step making sure the same device id and name (cable adapter chipset, impacting SSD performance) is present in all cluster nodes. You can determine the correct USB storage device values attached to nodes by running the `lsusb` command:
 
 ```shell
 ~$ lsusb
