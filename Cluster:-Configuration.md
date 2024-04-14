@@ -226,7 +226,7 @@ cluster_vars:
     product: 'Raspberry Pi'
 ```
 
-If you use a SSD drive attached to your hardware through USB, there is a validation step making sure the same device id and name (cable adapter chipset, impacting SSD performance) is present in all cluster nodes. You can determine the correct USB storage device values attached to nodes by running the `lsusb` command:
+If you use a SSD device attached to your hardware through USB, there is a validation step making sure the same device id and name (cable adapter chipset, impacting SSD device performance) is present in all cluster nodes. You can determine the correct USB storage device values attached to nodes by running the `lsusb` command:
 
 ```shell
 ~$ lsusb
@@ -239,9 +239,9 @@ Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
 
 See below the `cluster_vars.device.id` and `cluster_vars.device.name` settings, for further details.
 
-### SSD Drive Performance
+### SSD Device Performance
 
-The performance of your SSD drive attached to hardware through an USB cable adapter depends on both the cable adapter quality and actual disk performance. To test your SSD drive performance, login to a node and run:
+The performance of your SSD device attached to hardware through an USB cable adapter depends on both the cable adapter quality and actual disk performance. To test your SSD device performance, login to a node and run:
 
 ```shell
 ~$ sync; dd if=/dev/zero of=tempfile bs=1M count=1024; sync
@@ -299,7 +299,7 @@ Bus 002 Device 002: ID 174c:55aa ASMedia Technology Inc. ASM1051E SATA 6Gb/s bri
 - Default value: `usb`, optional `sata`
 - Description: Device transport type.
 
-Setting the value to `sata` will disable any validation and configuration settings related to SSD disks with `usb` transport type. The Ansible provisioning will assume the OS was deployed prior, to a properly formatted internal disk.
+Setting the value to `sata` will disable any validation and configuration settings related to SSD devices with `usb` transport type. The Ansible provisioning will assume the OS was deployed prior, to a properly formatted internal disk.
 
 #### `cluster_vars.hardware.product`
 
