@@ -241,7 +241,7 @@ See below the `cluster_vars.device.id` and `cluster_vars.device.name` settings, 
 
 ### SSD Drive Performance
 
-The performance of your SSD drive attached to your hardware through USB depends on both the cable connector quality and actual disk performance. To test your SSD drive performance, login to a node and run:
+The performance of your SSD drive attached to hardware through an USB cable adapter depends on both the cable adapter quality and actual disk performance. To test your SSD drive performance, login to a node and run:
 
 ```shell
 ~$ sync; dd if=/dev/zero of=tempfile bs=1M count=1024; sync
@@ -273,7 +273,7 @@ See below the `cluster` role settings, available into [`main.yaml`](../blob/main
 - Default value: `2:2`
 - Description: USB storage device ID.
 
-The SSD device attached with a cable connector to node is identified as `Bus 002 Device 002`, which sets the `cluster_vars.device.id` to `2:2`. To test if the value is correct, run:
+The SSD device attached with a cable adapter to hardware is identified as `Bus 002 Device 002`, which sets the `cluster_vars.device.id` to `2:2`. To test if the value is correct, run:
 
 ```shell
 ~$ lsusb -s '2:2'
@@ -287,7 +287,7 @@ Make sure the command is executed in all nodes and the result is identical. For 
 - Default value: `ASMedia Technology`
 - Description: USB storage device name.
 
-The SSD device cable connector chipset is identified as `ASMedia Technology Inc. bridge`, which sets the `cluster_vars.device.name` to `ASMedia Technology`. To test if the value is correct, run:
+The SSD device cable adapter chipset is identified as `ASMedia Technology Inc. bridge`, which sets the `cluster_vars.device.name` to `ASMedia Technology`. To test if the value is correct, run:
 
 ```shell
 ~$ lsusb -s '2:2' | grep 'ASMedia Technology'
