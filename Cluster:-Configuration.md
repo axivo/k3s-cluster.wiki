@@ -24,7 +24,7 @@ ansible_password: !vault |
           37666462383031663964366561666630393535373661636335323963383034623763
 ```
 
-Next, set the encrypted `ansible_password` value in [all.yaml](../blob/main/inventory/cluster/group_vars/all.yaml) file.
+Next, set the encrypted `ansible_password` value in [`all.yaml`](../blob/main/inventory/cluster/group_vars/all.yaml) file.
 
 Repeat the same steps with all sensitive data stored into various variables, making sure you always use the same `my-Gl0bal-Passw0rd` Vault password.
 
@@ -55,7 +55,7 @@ Next, under `OS Customisation: Services` section, enable SSH with password authe
 
 ### Ansible User Configuration
 
-Update the [all.yaml](../blob/main/inventory/cluster/group_vars/all.yaml) file with the `username` and `password` used in your OS installation. Use Ansible Vault to safely encrypt the `ansible_password` value:
+Update the [`all.yaml`](../blob/main/inventory/cluster/group_vars/all.yaml) file with the `username` and `password` used in your OS installation. Use Ansible Vault to safely encrypt the `ansible_password` value:
 
 ```shell
 ansible-vault encrypt_string '<yourpassword>' --name 'ansible_password'
