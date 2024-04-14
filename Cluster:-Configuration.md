@@ -271,9 +271,9 @@ See below the `cluster` role settings, available into [`main.yaml`](../blob/main
 #### `cluster_vars.device.id`
 
 - Default value: `2:2`
-- Description: USB storage device ID, where the OS will be installed.
+- Description: USB storage device ID.
 
-The SSD attached to hardware is identified as `Bus 002 Device 002` which sets the `cluster_vars.device.id` to `2:2`. To test if the value is correct, run:
+The SSD attached to hardware is identified as `Bus 002 Device 002`, which sets the `cluster_vars.device.id` to `2:2`. To test if the value is correct, run:
 
 ```shell
 ~$ lsusb -s '2:2'
@@ -285,12 +285,19 @@ Make sure the command is executed in all nodes and the result is identical. For 
 #### `cluster_vars.device.name`
 
 - Default value: `ASMedia Technology`
-- Description: USB storage device name, where the OS will be installed.
+- Description: USB storage device name.
+
+The SSD cable connector chipset is identified as `ASMedia Technology Inc. bridge`, which sets the `cluster_vars.device.name` to `ASMedia Technology`. To test if the value is correct, run:
+
+```shell
+~$ lsusb -s '2:2' | grep 'ASMedia Technology'
+Bus 002 Device 002: ID 174c:55aa ASMedia Technology Inc. ASM1051E SATA 6Gb/s bridge, ASM1053E SATA 6Gb/s bridge, ASM1153 SATA 3Gb/s bridge, ASM1153E SATA 6Gb/s bridge
+```
 
 #### `cluster_vars.device.transport`
 
 - Default value: `usb`, optional `sata`
-- Description: Device transport type, where the OS will be installed.
+- Description: Device transport type.
 
 Setting the value to `sata` will disable any validation and configuration settings related to SSD disks with `usb` transport type. The Ansible provisioning will assume the OS was deployed prior, to a properly formatted internal disk.
 
